@@ -28,6 +28,7 @@ import CookieConsentManager from './pages/CookieConsentManager';
 import WebsiteThemeManager from './pages/WebsiteThemeManager';
 import SubscribersManager from './pages/SubscribersManager';
 import LeadsManager from './pages/LeadsManager';
+import WhatsappAutomation from './pages/WhatsappAutomation';
 import LandingPageBuilder from './pages/LandingPageBuilder';
 import PortfolioMediaManager from './pages/PortfolioMediaManager';
 import PrivacyRequestsManager from './pages/PrivacyRequestsManager';
@@ -228,6 +229,14 @@ export default function App() {
               element={
                 <ProtectedRoute requiredPermission="leads.read">
                   <LeadsManager />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp"
+              element={
+                <ProtectedRoute requiredPermission="leads.read">
+                  <WhatsappAutomation />
                 </ProtectedRoute>
               }
             />

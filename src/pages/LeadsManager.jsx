@@ -27,7 +27,9 @@ import {
   FileText,
   Scale,
   Sparkles,
+  MessageCircle,
 } from 'lucide-react';
+import WhatsappManualSendModal from '../components/whatsapp/WhatsappManualSendModal';
 
 const EMAIL_TEMPLATES = {
   project_pitch: {
@@ -215,6 +217,11 @@ export default function LeadsManager() {
   const [sendingReply, setSendingReply] = useState(false);
   const [replyStatus, setReplyStatus] = useState('contacted');
   const [replyTemplate, setReplyTemplate] = useState('project_pitch');
+
+  // WhatsApp Selection & Manual Send Modal State
+  const [selectedLeadIds, setSelectedLeadIds] = useState([]);
+  const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
+  const [whatsappTargetLeads, setWhatsappTargetLeads] = useState([]);
 
   // Load leads and stats
   const loadData = async (isSilent = false) => {
@@ -445,6 +452,36 @@ export default function LeadsManager() {
     window.open(exportUrl, '_blank');
   };
 
+  const toggleLeadSelect = (leadId) => {
+    setSelectedLeadIds((prev) =>
+      prev.includes(leadId) ? prev.filter((id) => id !== leadId) : [...prev, leadId]
+    );
+  };
+
+  const allOnPageSelected =
+    leads.length > 0 && leads.every((l) => selectedLeadIds.includes(l._id));
+
+  const toggleSelectAllOnPage = () => {
+    if (allOnPageSelected) {
+      const pageIds = new Set(leads.map((l) => l._id));
+      setSelectedLeadIds((prev) => prev.filter((id) => !pageIds.has(id)));
+    } else {
+      const merged = new Set([...selectedLeadIds, ...leads.map((l) => l._id)]);
+      setSelectedLeadIds(Array.from(merged));
+    }
+  };
+
+  const openWhatsappForLeads = (targetList) => {
+    if (!targetList || targetList.length === 0) return;
+    setWhatsappTargetLeads(targetList);
+    setWhatsappModalOpen(true);
+  };
+
+  const openWhatsappForSelected = () => {
+    const chosen = leads.filter((l) => selectedLeadIds.includes(l._id));
+    openWhatsappForLeads(chosen);
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -673,12 +710,48 @@ export default function LeadsManager() {
         </div>
       </div>
 
+      {/* Bulk WhatsApp Selection Bar */}
+      {selectedLeadIds.length > 0 && (
+        <div className="p-3.5 bg-indigo-50/90 border border-indigo-200 rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs font-bold text-indigo-950">
+            <MessageCircle className="w-4 h-4 text-indigo-600" />
+            <span>{selectedLeadIds.length} lead{selectedLeadIds.length === 1 ? '' : 's'} selected</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openWhatsappForSelected}
+              className="btn-primary text-xs py-1.5 px-3.5"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>Send WhatsApp Template ({selectedLeadIds.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedLeadIds([])}
+              className="btn-secondary text-xs py-1.5 px-3"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Leads Table */}
       <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase font-semibold text-slate-500 tracking-wider">
               <tr>
+                <th className="pl-5 pr-2 py-3.5 w-10">
+                  <input
+                    type="checkbox"
+                    checked={allOnPageSelected}
+                    onChange={toggleSelectAllOnPage}
+                    title="Select all leads on this page"
+                    className="w-4 h-4 accent-emerald-600 cursor-pointer rounded"
+                  />
+                </th>
                 <th className="px-6 py-3.5">Prospect</th>
                 <th className="px-6 py-3.5">Company &amp; Phone</th>
                 <th className="px-6 py-3.5">Inquiry Details</th>
@@ -691,14 +764,14 @@ export default function LeadsManager() {
             <tbody className="divide-y divide-slate-100">
               {loading && leads.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-slate-400">
+                  <td colSpan="8" className="px-6 py-12 text-center text-slate-400">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-500" />
                     Loading leads database...
                   </td>
                 </tr>
               ) : leads.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-slate-400">
+                  <td colSpan="8" className="px-6 py-12 text-center text-slate-400">
                     <Inbox className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                     No customer leads match the current criteria.
                   </td>
@@ -707,8 +780,18 @@ export default function LeadsManager() {
                 leads.map((lead) => {
                   const statusInfo = STATUS_CONFIG[lead.status] || STATUS_CONFIG.new;
                   const priorityInfo = PRIORITY_CONFIG[lead.priority] || PRIORITY_CONFIG.medium;
+                  const isRowSelected = selectedLeadIds.includes(lead._id);
                   return (
-                    <tr key={lead._id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={lead._id} className={`transition-colors ${isRowSelected ? 'bg-emerald-50/50' : 'hover:bg-slate-50/70'}`}>
+                      <td className="pl-5 pr-2 py-4">
+                        <input
+                          type="checkbox"
+                          checked={isRowSelected}
+                          onChange={() => toggleLeadSelect(lead._id)}
+                          aria-label={`Select ${lead.name}`}
+                          className="w-4 h-4 accent-emerald-600 cursor-pointer rounded"
+                        />
+                      </td>
                       {/* Prospect */}
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -836,6 +919,13 @@ export default function LeadsManager() {
                       {/* Actions */}
                       <td className="px-6 py-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => openWhatsappForLeads([lead])}
+                            className="p-1.5 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                            title="Send WhatsApp Template to Lead"
+                          >
+                            <MessageCircle className="w-4 h-4" />
+                          </button>
                           <button
                             onClick={() => openReplyModal(lead)}
                             className="p-1.5 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg transition-colors"
@@ -966,17 +1056,51 @@ export default function LeadsManager() {
                 </div>
               </div>
 
-              {/* Quick Action: Direct Email Reply */}
-              <div>
+              {/* Quick Actions: Direct Email Reply & Manual WhatsApp Template */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => openReplyModal(selectedLead)}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-xl text-xs font-bold shadow-xs hover:shadow-md transition-all cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
-                  Reply to Client via Email (Project Discussion &amp; Requirements)
+                  Reply via Email
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openWhatsappForLeads([selectedLead])}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white rounded-xl text-xs font-bold shadow-xs hover:shadow-md transition-all cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Send WhatsApp Template
                 </button>
               </div>
+
+              {/* WhatsApp Delivery Telemetry */}
+              {selectedLead.whatsappStatus && (
+                <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-emerald-900 flex items-center gap-1.5">
+                      <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                      WhatsApp Automation Status
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white border border-emerald-300 text-emerald-800">
+                      {selectedLead.whatsappStatus}
+                    </span>
+                  </div>
+                  {selectedLead.whatsappNextRetryAt && (
+                    <div className="text-[11px] text-amber-800">
+                      Next fallback attempt scheduled at:{' '}
+                      <strong>{new Date(selectedLead.whatsappNextRetryAt).toLocaleString()}</strong>
+                    </div>
+                  )}
+                  {selectedLead.whatsappLastSentAt && (
+                    <div className="text-[11px] text-emerald-700">
+                      Last delivered: {new Date(selectedLead.whatsappLastSentAt).toLocaleString()}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Status and Priority Changers */}
               <div className="flex items-center gap-4">
@@ -1184,22 +1308,30 @@ export default function LeadsManager() {
                   ) : (
                     selectedLead.notes.map((n, i) => {
                       const isEmail = n.type === 'email_outreach';
+                      const isWhatsapp = n.type === 'whatsapp_outreach';
                       return (
                         <div
                           key={i}
                           className={`p-3 rounded-lg text-xs space-y-1.5 ${
-                            isEmail
+                            isWhatsapp
+                              ? 'bg-emerald-50/70 border border-emerald-200 text-emerald-950 shadow-2xs'
+                              : isEmail
                               ? 'bg-indigo-50/70 border border-indigo-200 text-indigo-950 shadow-2xs'
                               : 'bg-slate-50 border border-slate-200 text-slate-800'
                           }`}
                         >
                           <div className="flex items-center justify-between text-slate-500">
                             <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                              {isEmail ? <Mail className="w-3.5 h-3.5 text-indigo-600" /> : null}
+                              {isWhatsapp ? <MessageCircle className="w-3.5 h-3.5 text-emerald-600" /> : isEmail ? <Mail className="w-3.5 h-3.5 text-indigo-600" /> : null}
                               {n.authorName}
                               {isEmail && (
                                 <span className="px-1.5 py-0.2 bg-indigo-100 text-indigo-700 text-[10px] font-bold rounded">
                                   Outreach Email
+                                </span>
+                              )}
+                              {isWhatsapp && (
+                                <span className="px-1.5 py-0.2 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded">
+                                  WhatsApp
                                 </span>
                               )}
                             </span>
@@ -1420,6 +1552,27 @@ export default function LeadsManager() {
           </div>
         </div>
       )}
+
+      {/* Manual WhatsApp Send Modal */}
+      <WhatsappManualSendModal
+        isOpen={whatsappModalOpen}
+        onClose={() => setWhatsappModalOpen(false)}
+        selectedLeads={whatsappTargetLeads}
+        onSent={(res) => {
+          if (res?.sentCount > 0 || res?.scheduledCount > 0) {
+            setActionSuccess(
+              `WhatsApp dispatch: ${res.sentCount || 0} sent, ${res.scheduledCount || 0} fallback scheduled, ${res.failedCount || 0} failed, ${res.skippedCount || 0} skipped.`
+            );
+            setTimeout(() => setActionSuccess(null), 5000);
+          }
+          loadData(true);
+          if (selectedLead) {
+            api.getLeadById(selectedLead._id).then((fresh) => {
+              if (fresh?._id) setSelectedLead(fresh);
+            }).catch(() => {});
+          }
+        }}
+      />
     </div>
   );
 }

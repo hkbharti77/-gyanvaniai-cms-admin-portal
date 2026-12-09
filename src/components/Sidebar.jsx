@@ -23,6 +23,7 @@ import {
   Palette,
   Mail,
   Inbox,
+  MessageCircle,
   Layers,
   Sparkles,
   X,
@@ -50,6 +51,7 @@ const ICON_MAP = {
   Palette,
   Mail,
   Inbox,
+  MessageCircle,
   Layers,
   Sparkles,
   Briefcase,
@@ -129,6 +131,12 @@ const SECTIONS_CONFIG = [
         routeKey: '/admin/leads',
         defaultLabel: 'Leads',
         defaultIcon: 'Inbox',
+        permission: 'leads.read',
+      },
+      {
+        routeKey: '/admin/whatsapp',
+        defaultLabel: 'WhatsApp AI',
+        defaultIcon: 'MessageCircle',
         permission: 'leads.read',
       },
       {

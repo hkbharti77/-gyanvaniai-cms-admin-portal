@@ -318,4 +318,51 @@ export const api = {
     const query = new URLSearchParams(params).toString();
     return request(`/api/admin/analytics/overview${query ? '?' + query : ''}`);
   },
+
+  // WhatsApp Template Automation & Manual Outreach
+  getWhatsappConfig: () => request('/api/admin/whatsapp/config'),
+  updateWhatsappConfig: (data) => request('/api/admin/whatsapp/config', {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  }),
+  getWhatsappTemplates: (params = {}) => {
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([_, v]) => v !== undefined && v !== null && v !== '')
+    );
+    const query = new URLSearchParams(cleanParams).toString();
+    return request(`/api/admin/whatsapp/templates${query ? '?' + query : ''}`);
+  },
+  getWhatsappTemplateDetails: (name, language) =>
+    request(`/api/admin/whatsapp/templates/${encodeURIComponent(name)}/${encodeURIComponent(language)}`),
+  previewWhatsappTemplate: (name, language, payload = {}) =>
+    request(`/api/admin/whatsapp/templates/${encodeURIComponent(name)}/${encodeURIComponent(language)}/preview`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  sendManualWhatsapp: (payload) =>
+    request('/api/admin/whatsapp/send-manual', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  checkWhatsappCooldown: (leadIds = []) =>
+    request('/api/admin/whatsapp/check-cooldown', {
+      method: 'POST',
+      body: JSON.stringify({ leadIds }),
+    }),
+  getWhatsappJobs: (params = {}) => {
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([_, v]) => v !== undefined && v !== null && v !== '')
+    );
+    const query = new URLSearchParams(cleanParams).toString();
+    return request(`/api/admin/whatsapp/jobs${query ? '?' + query : ''}`);
+  },
+  processWhatsappQueue: (forceAllScheduled = false) =>
+    request('/api/admin/whatsapp/jobs/process', {
+      method: 'POST',
+      body: JSON.stringify({ forceAllScheduled }),
+    }),
+  cancelWhatsappJob: (id) =>
+    request(`/api/admin/whatsapp/jobs/${id}/cancel`, {
+      method: 'POST',
+    }),
 };
