@@ -41,6 +41,16 @@ export default function FooterTab({ footer = {}, updateSectionField }) {
             />
           </div>
           <div>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Telegram Bot URL (@Gyanvaniaibot)</label>
+            <input
+              type="text"
+              value={sl.telegram || ''}
+              onChange={(e) => updateSocial('telegram', e.target.value)}
+              placeholder="https://t.me/Gyanvaniaibot"
+              className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300"
+            />
+          </div>
+          <div>
             <label className="block text-[11px] font-semibold text-slate-500 mb-1">Email Link</label>
             <input
               type="text"
