@@ -63,27 +63,20 @@ export default function MediaLibrary() {
 
     try {
       setUploading(true);
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const base64Data = reader.result;
-          await api.uploadMedia({
-            fileData: base64Data,
-            originalName: file.name,
-            altText: file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' '),
-          });
-          showToast(`File "${file.name}" uploaded successfully.`);
-          loadMedia();
-        } catch (uploadErr) {
-          showToast(uploadErr.message || 'Upload failed', 'error');
-        } finally {
-          setUploading(false);
-        }
-      };
-      reader.readAsDataURL(file);
-    } catch (err) {
-      showToast('Failed to process file', 'error');
+      await api.uploadMedia({
+        file,
+        originalName: file.name,
+        mimeType: file.type,
+        altText: file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' '),
+        uploadType: 'media_library',
+      });
+      showToast(`File "${file.name}" uploaded successfully.`);
+      loadMedia();
+    } catch (uploadErr) {
+      showToast(uploadErr.message || 'Upload failed', 'error');
+    } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 

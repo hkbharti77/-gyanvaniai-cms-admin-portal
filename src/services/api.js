@@ -1,5 +1,6 @@
 // API Client with automatic CSRF token injection and credentials support
 import { getApiUrl, BACKEND_URL } from '../config/apiConfig';
+import { uploadMediaWithSignature, uploadPortfolioWithSignature } from '../utils/cloudinaryUpload';
 
 let memoryCsrfToken = null;
 
@@ -209,14 +210,21 @@ export const api = {
     const query = new URLSearchParams(params).toString();
     return request(`/api/admin/media?${query}`);
   },
-  uploadMedia: (data) => request('/api/admin/media/upload', { method: 'POST', body: JSON.stringify(data) }),
+  getMediaUploadSignature: (data) => request('/api/admin/media/signature', { method: 'POST', body: JSON.stringify(data) }),
+  completeMediaUpload: (data) => request('/api/admin/media/complete', { method: 'POST', body: JSON.stringify(data) }),
+  uploadMediaLegacy: (data) => request('/api/admin/media/upload', { method: 'POST', body: JSON.stringify(data) }),
+  uploadMedia: (data) => uploadMediaWithSignature(data, api),
   deleteMedia: (id) => request(`/api/admin/media/${id}`, { method: 'DELETE' }),
 
   // Portfolio Assets (Resume & Intro Video)
   getPortfolioSiteMedia: () => request('/api/admin/media/portfolio'),
   updatePortfolioSiteMedia: (data) => request('/api/admin/media/portfolio', { method: 'PUT', body: JSON.stringify(data) }),
-  uploadPortfolioResume: (data) => request('/api/admin/media/portfolio/upload-resume', { method: 'POST', body: JSON.stringify(data) }),
-  uploadPortfolioVideo: (data) => request('/api/admin/media/portfolio/upload-video', { method: 'POST', body: JSON.stringify(data) }),
+  getPortfolioUploadSignature: (data) => request('/api/admin/media/portfolio/signature', { method: 'POST', body: JSON.stringify(data) }),
+  completePortfolioUpload: (data) => request('/api/admin/media/portfolio/complete-upload', { method: 'POST', body: JSON.stringify(data) }),
+  uploadPortfolioResumeLegacy: (data) => request('/api/admin/media/portfolio/upload-resume', { method: 'POST', body: JSON.stringify(data) }),
+  uploadPortfolioVideoLegacy: (data) => request('/api/admin/media/portfolio/upload-video', { method: 'POST', body: JSON.stringify(data) }),
+  uploadPortfolioResume: (data) => uploadPortfolioWithSignature('portfolio_resume', data, api),
+  uploadPortfolioVideo: (data) => uploadPortfolioWithSignature('portfolio_video', data, api),
 
   // Cookie Consent Management (GDPR/DPDP/CCPA Compliance)
   getCookieConsents: (params = {}) => {

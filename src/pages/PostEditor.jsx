@@ -274,17 +274,12 @@ export default function PostEditor() {
 
     try {
       setUploadingAuthorPhoto(true);
-      const reader = new FileReader();
-      const base64 = await new Promise((resolve, reject) => {
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
       const res = await api.uploadMedia({
-        fileData: base64,
-        originalName: `author-${file.name.replace(/\.[^/.]+$/, '')}.webp`,
+        file,
+        originalName: file.name,
+        mimeType: file.type,
         altText: formData.author.name || 'Author profile photo',
+        uploadType: 'author_avatar',
       });
 
       if (res?.media?.url) {

@@ -192,21 +192,20 @@ export default function LandingPageBuilder() {
     setUploadingSlideKey(key);
 
     try {
-      let fileData = await compressSlideImage(file);
-      if (!fileData) {
-        fileData = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
+      const compressed = await compressSlideImage(file);
+      const isSvg = file.type === 'image/svg+xml';
+      const resolvedMime = isSvg ? 'image/svg+xml' : (compressed ? 'image/webp' : file.type);
+      const safeName = isSvg
+        ? file.name
+        : (compressed ? `${file.name.replace(/\.[^/.]+$/, '')}.webp` : file.name);
 
-      const safeName = file.name.replace(/\.[^/.]+$/, '') + '.webp';
       const res = await api.uploadMedia({
-        fileData,
+        file: compressed ? null : file,
+        fileData: compressed || '',
         originalName: safeName,
+        mimeType: resolvedMime,
         altText: sections.hero?.slides?.[slideIdx]?.altText || file.name,
+        uploadType: 'landing_slide',
       });
 
       if (res.media && res.media.url) {

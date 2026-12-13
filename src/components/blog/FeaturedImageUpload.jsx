@@ -103,21 +103,17 @@ export default function FeaturedImageUpload({ value, altText = '', onChange, onA
 
     try {
       // Compress in-browser using HTML5 Canvas WebP encoder
-      let imageBase64 = await compressImage(file);
+      const compressedDataUri = await compressImage(file);
+      const isCompressedWebp = Boolean(compressedDataUri);
 
-      if (!imageBase64) {
-        imageBase64 = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(reader.result);
-          reader.readAsDataURL(file);
-        });
-      }
-
-      // Upload payload to backend
+      // Signed multipart upload via backend signature + direct Cloudinary upload
       const res = await api.uploadMedia({
-        fileData: imageBase64,
-        originalName: file.name.replace(/\.[^/.]+$/, '') + '.webp',
+        file: isCompressedWebp ? null : file,
+        fileData: compressedDataUri || '',
+        originalName: isCompressedWebp ? `${file.name.replace(/\.[^/.]+$/, '')}.webp` : file.name,
+        mimeType: isCompressedWebp ? 'image/webp' : file.type,
         altText: altText || file.name,
+        uploadType: 'article_cover',
       });
 
       if (res.media && res.media.url) {

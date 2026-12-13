@@ -105,20 +105,10 @@ export default function PortfolioMediaManager() {
 
     try {
       setUploadingResume(true);
-      const base64Data = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const res = reader.result;
-          resolve(res.includes(',') ? res.split(',')[1] : res);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
       const res = await api.uploadPortfolioResume({
+        file,
         fileName: file.name,
         mimeType: 'application/pdf',
-        base64Data,
       });
 
       setFormData((prev) => ({
@@ -148,20 +138,10 @@ export default function PortfolioMediaManager() {
 
     try {
       setUploadingVideo(true);
-      const base64Data = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const res = reader.result;
-          resolve(res.includes(',') ? res.split(',')[1] : res);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
       const res = await api.uploadPortfolioVideo({
+        file,
         fileName: file.name,
         mimeType: file.type || 'video/mp4',
-        base64Data,
         title: formData.introVideoTitle,
         posterUrl: formData.introVideoPosterUrl,
       });
