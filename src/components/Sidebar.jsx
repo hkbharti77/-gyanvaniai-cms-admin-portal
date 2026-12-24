@@ -158,6 +158,12 @@ const SECTIONS_CONFIG = [
         permission: 'settings.read',
       },
       {
+        routeKey: '/admin/campaigns',
+        defaultLabel: 'Festival Campaigns',
+        defaultIcon: 'Sparkles',
+        permissions: ['campaigns.read', 'landing_page.read', 'settings.read'],
+      },
+      {
         routeKey: '/admin/cookies',
         defaultLabel: 'Cookie Consent',
         defaultIcon: 'ShieldCheck',
@@ -296,6 +302,9 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
 
         // Check RBAC permission
         if (item.permission && !hasPermission(item.permission)) {
+          continue;
+        }
+        if (Array.isArray(item.permissions) && !item.permissions.some((p) => hasPermission(p))) {
           continue;
         }
 

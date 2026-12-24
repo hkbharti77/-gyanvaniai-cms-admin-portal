@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Loader2 } from 'lucide-react';
 
-export default function ProtectedRoute({ children, requiredPermission }) {
+export default function ProtectedRoute({ children, requiredPermission, requiredAnyPermission }) {
   const { user, loading, hasPermission } = useAuth();
   const location = useLocation();
 
@@ -22,6 +22,13 @@ export default function ProtectedRoute({ children, requiredPermission }) {
 
   if (requiredPermission && !hasPermission(requiredPermission)) {
     return <Navigate to="/admin/403" state={{ requiredPermission }} replace />;
+  }
+
+  if (Array.isArray(requiredAnyPermission) && requiredAnyPermission.length > 0) {
+    const allowed = requiredAnyPermission.some((perm) => hasPermission(perm));
+    if (!allowed) {
+      return <Navigate to="/admin/403" state={{ requiredPermission: requiredAnyPermission[0] }} replace />;
+    }
   }
 
   return children;

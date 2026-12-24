@@ -373,4 +373,38 @@ export const api = {
     request(`/api/admin/whatsapp/jobs/${id}/cancel`, {
       method: 'POST',
     }),
+
+  // Reusable Festival & Seasonal Campaign Manager
+  getCampaigns: (params = {}) => {
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([_, v]) => v !== undefined && v !== null && v !== '')
+    );
+    const query = new URLSearchParams(cleanParams).toString();
+    return request(`/api/admin/campaigns${query ? '?' + query : ''}`);
+  },
+  getCampaignPresets: () => request('/api/admin/campaigns/presets'),
+  getCampaignById: (id) => request(`/api/admin/campaigns/${id}`),
+  createCampaign: (data) =>
+    request('/api/admin/campaigns', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateCampaign: (id, data) =>
+    request(`/api/admin/campaigns/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  updateCampaignStatus: (id, status) =>
+    request(`/api/admin/campaigns/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+  duplicateCampaign: (id) =>
+    request(`/api/admin/campaigns/${id}/duplicate`, {
+      method: 'POST',
+    }),
+  deleteCampaign: (id) =>
+    request(`/api/admin/campaigns/${id}`, {
+      method: 'DELETE',
+    }),
 };
