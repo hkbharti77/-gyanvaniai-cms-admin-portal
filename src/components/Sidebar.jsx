@@ -139,12 +139,6 @@ const SECTIONS_CONFIG = [
         defaultIcon: 'MessageCircle',
         permission: 'leads.read',
       },
-      {
-        routeKey: '/admin/subscribers',
-        defaultLabel: 'Subscribers',
-        defaultIcon: 'Mail',
-        permission: 'subscribers.read',
-      },
     ],
   },
   {

@@ -27,7 +27,6 @@ import BlogSeoManager from './pages/BlogSeoManager';
 import CookieConsentManager from './pages/CookieConsentManager';
 import WebsiteThemeManager from './pages/WebsiteThemeManager';
 import FestivalCampaignManager from './pages/FestivalCampaignManager';
-import SubscribersManager from './pages/SubscribersManager';
 import LeadsManager from './pages/LeadsManager';
 import WhatsappAutomation from './pages/WhatsappAutomation';
 import LandingPageBuilder from './pages/LandingPageBuilder';
@@ -222,14 +221,6 @@ export default function App() {
               element={
                 <ProtectedRoute requiredAnyPermission={['campaigns.read', 'landing_page.read', 'settings.read']}>
                   <FestivalCampaignManager />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="subscribers"
-              element={
-                <ProtectedRoute requiredPermission="subscribers.read">
-                  <SubscribersManager />
                 </ProtectedRoute>
               }
             />

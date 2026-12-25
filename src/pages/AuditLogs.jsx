@@ -38,7 +38,6 @@ const CATEGORY_TABS = [
   { key: 'CONTENT', label: 'CMS Articles & Media' },
   { key: 'LANDING', label: 'Landing Pages' },
   { key: 'LEADS', label: 'Leads & CRM' },
-  { key: 'NEWSLETTER', label: 'Subscribers' },
   { key: 'SETTINGS', label: 'Settings & Theme' },
 ];
 
@@ -56,7 +55,6 @@ function getCategoryFromAction(action = '') {
   if (action.startsWith('CMS_POST_') || action.startsWith('CATEGORY_') || action.startsWith('MEDIA_')) return { name: 'CONTENT', color: 'emerald', label: 'Content CMS' };
   if (action.startsWith('LANDING_PAGE_')) return { name: 'LANDING', color: 'teal', label: 'Landing Pages' };
   if (action.startsWith('LEAD_') || action.startsWith('lead.')) return { name: 'LEADS', color: 'amber', label: 'CRM & Leads' };
-  if (action.startsWith('SUBSCRIBER')) return { name: 'NEWSLETTER', color: 'cyan', label: 'Newsletter' };
   if (action.startsWith('SETTINGS_') || action.startsWith('THEME_')) return { name: 'SETTINGS', color: 'slate', label: 'System Settings' };
   return { name: 'OTHER', color: 'slate', label: 'System Event' };
 }

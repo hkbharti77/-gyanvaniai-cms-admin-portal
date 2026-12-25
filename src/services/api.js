@@ -245,19 +245,6 @@ export const api = {
   getThemeSettings: () => request('/api/admin/settings/theme'),
   updateThemeSettings: (data) => request('/api/admin/settings/theme', { method: 'PUT', body: JSON.stringify(data) }),
 
-  // Newsletter & Subscribers Management
-  getSubscribers: (params = {}) => {
-    const query = new URLSearchParams(params).toString();
-    return request(`/api/admin/subscribers?${query}`);
-  },
-  getSubscriberStats: () => request('/api/admin/subscribers/stats'),
-  updateSubscriberStatus: (id, status, reason) => request(`/api/admin/subscribers/${id}/status`, {
-    method: 'PATCH',
-    body: JSON.stringify({ status, reason }),
-  }),
-  deleteSubscriber: (id) => request(`/api/admin/subscribers/${id}`, { method: 'DELETE' }),
-  getExportSubscribersUrl: (status = 'all') => getApiUrl(`/api/admin/subscribers/export?status=${status}`),
-
   // Leads & Customer Inquiries Management
   getLeads: (params = {}) => {
     const cleanParams = {};
